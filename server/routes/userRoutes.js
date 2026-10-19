@@ -6,6 +6,7 @@ import { authlimiter } from "../middlewares/limiter.js";
 import {
   createUser,
   loginUser,
+  verifyEmail,
   getMe,
   getAllUsers,
   getUserById,
@@ -15,8 +16,9 @@ import {
 } from "../controllers/userController.js";
 import { upload } from "../middlewares/upload.js";
 
-router.post("/register", upload.single("image"), authlimiter, createUser);
-router.post("/login", authlimiter, loginUser);
+router.post("/register", upload.single("image"),  createUser);
+router.post("/login",  loginUser);
+router.post("/verify-email", verifyEmail);
 router.get("/get-me", verifyToken, getMe);
 router.get("/all", verifyToken, isAdmin, getAllUsers);
 router.get("/logout", verifyToken, logoutUser);

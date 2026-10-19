@@ -31,6 +31,26 @@ if (!process.env.CLOUDINARY_API_SECRET) {
   );
 }
 
+if (!process.env.BREVO_API_KEY) {
+  throw new Error("BREVO_API_KEY is not defined in the environment variables!");
+}
+
+if (!process.env.BREVO_SENDER_EMAIL) {
+  throw new Error(
+    "BREVO_SENDER_EMAIL is not defined in the environment variables!",
+  );
+}
+
+if (!process.env.BREVO_SENDER_NAME) {
+  throw new Error(
+    "BREVO_SENDER_NAME is not defined in the environment variables!",
+  );
+}
+
+if (!process.env.FRONTEND_URL) {
+  throw new Error("FRONTEND_URL is not defined in the environment variables!");
+}
+
 export const config = {
   port: process.env.PORT,
   mongoUrl: process.env.MONGO_URL,
@@ -39,4 +59,8 @@ export const config = {
   cloudinaryCloudeName: process.env.CLOUDINARY_CLOUDE_NAME,
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
   cloudinarySecret: process.env.CLOUDINARY_API_SECRET,
+  brevoApiKey: process.env.BREVO_API_KEY,
+  brevoSenderEmail: process.env.BREVO_SENDER_EMAIL,
+  brevoSenderName: process.env.BREVO_SENDER_NAME,
+  frontendUrl: process.env.FRONTEND_URL,
 };
