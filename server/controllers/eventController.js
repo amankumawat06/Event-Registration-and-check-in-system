@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { Event } from "../models/eventModel.js";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import cloudinary from "../config/cloudinary.js";
+import redisClient from "../config/redis.js";
 
 export const createEvent = async (req, res) => {
   try {
@@ -78,6 +79,15 @@ export const getAllEvents = async (req, res) => {
 
     let skip = (page - 1) * limit;
 
+    const cachedEvents = await redisClient.get("events");
+    // const keys = await redisClient.keys("*")   // get all the keys, these are exists in the redis
+
+    if (cachedEvents) {
+      return res.status(200).json({
+        events: JSON.parse(cachedEvents),
+      });
+    }
+
     const events = await Event.find()
       .populate("createdBy", "name email phone")
       .skip(skip)
@@ -89,6 +99,8 @@ export const getAllEvents = async (req, res) => {
         events: [],
       });
     }
+
+    await redisClient.set("events", JSON.stringify(events), { EX: 60 });
 
     return res.status(200).json({
       message: "Events retrieved successfully",
@@ -119,6 +131,15 @@ export const getEventById = async (req, res) => {
       });
     }
 
+    const cachedEvent = await redisClient.get("eventDetail");
+
+    if (cachedEvent) {
+      return res.status(200).json({
+        source: "redis",
+        event: JSON.parse(cachedEvent),
+      });
+    }
+
     const event = await Event.findById(id).populate(
       "createdBy",
       "name email phone",
@@ -130,7 +151,11 @@ export const getEventById = async (req, res) => {
       });
     }
 
+    await redisClient.set("eventDetail", JSON.stringify(event), { EX: 60 });
+    console.log("mongoDB hit");
+
     return res.status(200).json({
+      source:"mongodb",
       message: "Event retrieved successfully",
       event,
     });

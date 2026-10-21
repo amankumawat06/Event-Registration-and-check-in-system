@@ -9,6 +9,7 @@ import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import cloudinary from "../config/cloudinary.js";
 import { sendverificationemail } from "../utils/sendVerificationEmail.js";
 import crypto from "crypto";
+import redisClient from "../config/redis.js";
 
 export const createUser = async (req, res) => {
   try {
@@ -228,6 +229,14 @@ export const getMe = async (req, res) => {
 
 export const getAllUsers = async (req, res) => {
   try {
+    const cachedUsers = await redisClient.get("users");
+
+    if (cachedUsers) {
+      return res.status(200).json({
+        users: JSON.parse(cachedUsers),
+      });
+    }
+
     const users = await User.find().select("-password");
 
     if (users.length === 0) {
@@ -236,8 +245,11 @@ export const getAllUsers = async (req, res) => {
         users: [],
       });
     }
+
+    await redisClient.set("users", JSON.stringify(users), { EX: 60 });
+
     return res.status(200).json({
-      message: "Users found",
+      message: "Users fetched",
       totalUsers: users.length,
       users,
     });
@@ -265,6 +277,14 @@ export const getUserById = async (req, res) => {
       });
     }
 
+    const cachedUser = await redisClient.get("userDetail");
+
+    if (cachedUser) {
+      return res.status(200).json({
+        user: JSON.parse(cachedUser),
+      });
+    }
+
     const user = await User.findById(userId).select("-password");
 
     if (!user) {
@@ -273,11 +293,14 @@ export const getUserById = async (req, res) => {
       });
     }
 
+    await redisClient.set("userDetail", JSON.stringify(user), { EX: 60 });
+
     return res.status(200).json({
       message: "User details fetched successfully",
       user,
     });
   } catch (error) {
+    console.log(error)
     return res.status(500).json({
       message: "Failed to fetch user",
       error: error.message,

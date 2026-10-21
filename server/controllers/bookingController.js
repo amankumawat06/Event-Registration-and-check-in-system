@@ -1,6 +1,7 @@
 import { Booking } from "../models/bookingModel.js";
 import { Event } from "../models/eventModel.js";
 import mongoose from "mongoose";
+import redisClient from "../config/redis.js";
 
 export const createBooking = async (req, res) => {
   try {
@@ -89,6 +90,15 @@ export const createBooking = async (req, res) => {
 
 export const AllBookings = async (req, res) => {
   try {
+    const cachedBookings = await redisClient.get("bookings");
+
+    if (cachedBookings) {
+      return res.status(200).json({
+        message: "redis",
+        bookings: JSON.parse(cachedBookings),
+      });
+    }
+
     const bookings = await Booking.find({})
       .populate("userId", "name email phone")
       .populate("eventId");
@@ -98,6 +108,8 @@ export const AllBookings = async (req, res) => {
         message: "No bookings found so far",
       });
     }
+
+    await redisClient.set("bookings", JSON.stringify(bookings), { EX: 60 });
 
     return res.status(200).json({
       message: "All bookings fetched!",

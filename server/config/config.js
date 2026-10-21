@@ -51,6 +51,22 @@ if (!process.env.FRONTEND_URL) {
   throw new Error("FRONTEND_URL is not defined in the environment variables!");
 }
 
+if (!process.env.REDIS_USERNAME) {
+  throw new Error("REDIS_USERNAME is not defined in the environment variables!");
+}
+
+if (!process.env.REDIS_PASSWORD) {
+  throw new Error("REDIS_PASSWORD is not defined in the environment variables!");
+}
+
+if (!process.env.REDIS_PORT) {
+  throw new Error("REDIS_PORT is not defined in the environment variables!");
+}
+
+if (!process.env.REDIS_HOST) {
+  throw new Error("REDIS_HOST is not defined in the environment variables!");
+}
+
 export const config = {
   port: process.env.PORT,
   mongoUrl: process.env.MONGO_URL,
@@ -63,4 +79,8 @@ export const config = {
   brevoSenderEmail: process.env.BREVO_SENDER_EMAIL,
   brevoSenderName: process.env.BREVO_SENDER_NAME,
   frontendUrl: process.env.FRONTEND_URL,
+  redis_username: process.env.REDIS_USERNAME,
+  redis_password: process.env.REDIS_PASSWORD,
+  redis_port:process.env.REDIS_PORT,
+  redis_host:process.env.REDIS_HOST
 };
