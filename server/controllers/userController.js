@@ -123,8 +123,10 @@ export const loginUser = async (req, res) => {
 
     res.cookie("auth_access", authToken, {
       httpOnly: true,
-      secure: config.nodeEnv === "production",
-      sameSite: "strict",
+      secure: true,
+      // secure: config.nodeEnv === "production",
+      // sameSite: "strict",
+      sameSite: "none",
       maxAge: 2 * 24 * 60 * 60 * 1000,
     });
 
