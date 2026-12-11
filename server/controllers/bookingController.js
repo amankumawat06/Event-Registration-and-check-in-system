@@ -90,14 +90,14 @@ export const createBooking = async (req, res) => {
 
 export const AllBookings = async (req, res) => {
   try {
-    const cachedBookings = await redisClient.get("bookings");
+    // const cachedBookings = await redisClient.get("bookings");
 
-    if (cachedBookings) {
-      return res.status(200).json({
-        message: "redis",
-        bookings: JSON.parse(cachedBookings),
-      });
-    }
+    // if (cachedBookings) {
+    //   return res.status(200).json({
+    //     message: "redis",
+    //     bookings: JSON.parse(cachedBookings),
+    //   });
+    // }
 
     const bookings = await Booking.find({})
       .populate("userId", "name email phone")
@@ -109,7 +109,7 @@ export const AllBookings = async (req, res) => {
       });
     }
 
-    await redisClient.set("bookings", JSON.stringify(bookings), { EX: 60 });
+    // await redisClient.set("bookings", JSON.stringify(bookings), { EX: 60 });
 
     return res.status(200).json({
       message: "All bookings fetched!",

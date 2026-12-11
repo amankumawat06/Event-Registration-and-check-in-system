@@ -8,8 +8,8 @@ connectTODB();
 const startServer = async () => {
   try {
 
-    await redisClient.connect()
-    console.log("connected to redis!")
+    // await redisClient.connect()
+    // console.log("connected to redis!")
 
     app.listen(config.port, () => {
       console.log(`Server running on PORT ${config.port}`);

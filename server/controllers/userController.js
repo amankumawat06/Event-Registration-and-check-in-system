@@ -7,7 +7,6 @@ import { config } from "../config/config.js";
 import mongoose from "mongoose";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import cloudinary from "../config/cloudinary.js";
-import { sendverificationemail } from "../utils/sendVerificationEmail.js";
 import crypto from "crypto";
 import redisClient from "../config/redis.js";
 
@@ -42,10 +41,6 @@ export const createUser = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const token = crypto.randomBytes(32).toString("hex");
-
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
     let image = [
       {
         imageUrl:
@@ -75,35 +70,19 @@ export const createUser = async (req, res) => {
       password: hashedPassword,
       image,
       role: "user",
-      isEmailVerified: false,
-      emailVerificationToken: hashedToken,
-      emailVerificationExpires: new Date(Date.now() + 15 * 60 * 1000),
     });
     await newUser.save();
 
-    try {
-      await sendverificationemail(newUser.email, newUser.name, token);
-    } catch (emailError) {
-      // remove the user if verification email fails
-      await User.deleteOne({ _id: newUser._id });
-
-      if (req.file && image[0]?.imageId) {
-        await cloudinary.uploader.destroy(image[0].imageId).catch(() => {});
-      }
-      console.log("Verification Email error,", emailError);
-
-      return res.status(502).json({
-        message: "Could not send verification email!, please try again",
-      });
+    if (req.file && image[0]?.imageId) {
+      await cloudinary.uploader.destroy(image[0].imageId).catch(() => {});
     }
 
     return res.status(201).json({
-      message: "Account created, Please check you email to verify your account",
+      message: "Account created",
       newUser: {
         id: newUser._id,
         name: newUser.name,
         email: newUser.email,
-        isEmailVerified: newUser.isEmailVerified,
       },
     });
   } catch (err) {
@@ -128,12 +107,6 @@ export const loginUser = async (req, res) => {
     if (!isMatch) {
       return res.status(400).json({
         message: "Invalid email or password",
-      });
-    }
-
-    if (user.isEmailVerified === false) {
-      return res.status(400).json({
-        message: "Verify your email to access your account!",
       });
     }
 
@@ -166,45 +139,6 @@ export const loginUser = async (req, res) => {
   }
 };
 
-export const verifyEmail = async (req, res) => {
-  try {
-    const { token } = req.body || {};
-
-    if (!token || typeof token !== "string") {
-      return res.status(400).json({
-        message: "Token is required",
-      });
-    }
-
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
-    const user = await User.findOne({
-      emailVerificationToken: token,
-      emailVerificationExpires: { $gt: new Date() },
-    }).select("+emailVerificationToken +emailVerificationExpires");
-
-    if (!user) {
-      return res.status(400).json({
-        message: "Invalid or expired verification link",
-      });
-    }
-
-    ((user.isEmailVerified = true),
-      (user.emailVerificationToken = undefined),
-      (user.emailVerificationExpires = undefined));
-
-    await user.save();
-
-    return res.status(200).json({
-      message: "Email verification successfull!, you can now log In",
-    });
-  } catch (err) {
-    return res.status(500).json({
-      message: "Failed to verify email",
-    });
-  }
-};
-
 export const getMe = async (req, res) => {
   try {
     const user = await User.findOne({ _id: req.user.id }).select("-password");
@@ -229,13 +163,13 @@ export const getMe = async (req, res) => {
 
 export const getAllUsers = async (req, res) => {
   try {
-    const cachedUsers = await redisClient.get("users");
+    // const cachedUsers = await redisClient.get("users");
 
-    if (cachedUsers) {
-      return res.status(200).json({
-        users: JSON.parse(cachedUsers),
-      });
-    }
+    // if (cachedUsers) {
+    //   return res.status(200).json({
+    //     users: JSON.parse(cachedUsers),
+    //   });
+    // }
 
     const users = await User.find().select("-password");
 
@@ -246,7 +180,7 @@ export const getAllUsers = async (req, res) => {
       });
     }
 
-    await redisClient.set("users", JSON.stringify(users), { EX: 60 });
+    // await redisClient.set("users", JSON.stringify(users), { EX: 60 });
 
     return res.status(200).json({
       message: "Users fetched",
@@ -277,13 +211,13 @@ export const getUserById = async (req, res) => {
       });
     }
 
-    const cachedUser = await redisClient.get("userDetail");
+    // const cachedUser = await redisClient.get("userDetail");
 
-    if (cachedUser) {
-      return res.status(200).json({
-        user: JSON.parse(cachedUser),
-      });
-    }
+    // if (cachedUser) {
+    //   return res.status(200).json({
+    //     user: JSON.parse(cachedUser),
+    //   });
+    // }
 
     const user = await User.findById(userId).select("-password");
 
@@ -293,14 +227,14 @@ export const getUserById = async (req, res) => {
       });
     }
 
-    await redisClient.set("userDetail", JSON.stringify(user), { EX: 60 });
+    // await redisClient.set("userDetail", JSON.stringify(user), { EX: 60 });
 
     return res.status(200).json({
       message: "User details fetched successfully",
       user,
     });
   } catch (error) {
-    console.log(error)
+    console.log(error);
     return res.status(500).json({
       message: "Failed to fetch user",
       error: error.message,
