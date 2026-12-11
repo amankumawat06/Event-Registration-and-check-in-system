@@ -5,9 +5,12 @@ import redisClient from "./config/redis.js";
 
 connectTODB();
 
+app.get("/", (req, res) => {
+  res.send("Server is running!");
+});
+
 const startServer = async () => {
   try {
-
     // await redisClient.connect()
     // console.log("connected to redis!")
 

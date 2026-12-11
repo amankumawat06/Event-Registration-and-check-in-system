@@ -1,6 +1,6 @@
 import axios from "axios";
 
 export const axiosInstance = axios.create({
-  baseURL: "http://localhost:7000/api",
+  baseURL: "https://eventhub-atug.onrender.com/api",
   withCredentials: true,
 });

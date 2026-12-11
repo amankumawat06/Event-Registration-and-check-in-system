@@ -9,7 +9,7 @@ app.use(cookiesParser());
 app.use(apiLimiter)
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: "https://eventhub-web-app.vercel.app",
     credentials: true,
   }),
 );
